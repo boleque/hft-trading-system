@@ -13,6 +13,10 @@
     <artifactId>trading-engine</artifactId>
     <name>Trading Engine</name>
 
+    <modules>
+        <module>order-book</module>
+    </modules>
+
     <properties>
         <spring-boot.version>3.4.3</spring-boot.version>
     </properties>
@@ -42,6 +46,11 @@
         <dependency>
             <groupId>com.hft</groupId>
             <artifactId>protocol</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.hft</groupId>
+            <artifactId>order-book</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>
