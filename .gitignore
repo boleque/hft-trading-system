@@ -1,24 +1,68 @@
-# Maven
+# Java / Maven build output
 target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Keep the Maven Wrapper executable artifacts, if the wrapper is added later.
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# Maven generated files
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# JVM crash dumps and profiler output
+hs_err_pid*
+replay_pid*
+java_pid*.hprof
+*.hprof
 
 # IntelliJ IDEA
 .idea/
 *.iml
 *.iws
 *.ipr
+out/
 
-# Eclipse
+# Eclipse / Spring Tool Suite
 .classpath
 .project
 .settings/
+.factorypath
+.springBeans
+.sts4-cache/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/.nb-gradle/
 
 # VS Code
 .vscode/
 
-# macOS
-.DS_Store
-
-# Logs and local runtime data
+# Logs, local runtime data, and temporary files
+logs/
 *.log
 *.pid
 *.swp
+*.tmp
+*.temp
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS metadata
+.DS_Store
+Thumbs.db
