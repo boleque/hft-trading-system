@@ -1,7 +1,6 @@
 package com.hft.tradingengine.orderbookmanager;
 
 import java.util.Map;
-import java.util.Objects;
 
 import com.hft.tradingengine.orderbook.OrderBook;
 import com.hft.tradingengine.orderbookmanager.model.OrderBookContext;
@@ -16,8 +15,9 @@ public class DefaultOrderBookManager implements OrderBookManager {
 
     private final OrderBookFactory orderBookFactory;
 
-    private final Map<Long, OrderBookContext> contextByIntstrumentId;
+    private final Map<Long, OrderBookContext> contextsByInstrumentId;
 
+    @Override
     public void startSnapshotSync(
         long instrumentId, 
         long sequenceNumber, 
@@ -34,9 +34,10 @@ public class DefaultOrderBookManager implements OrderBookManager {
             .expectedOrderCount(expectedOrderCount)
             .build();
 
-        contextByIntstrumentId.put(instrumentId, context);
+        contextsByInstrumentId.put(instrumentId, context);
     }
 
+    @Override
     public void addSnapshotOrder(
         long instrumentId, 
         long orderId, 
@@ -44,30 +45,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long quantity, 
         Side side
     ) {
-            OrderBookContext context = contextByIntstrumentId.get(instrumentId);
-            if (Objects.isNull(context)) {
-                return;
-            }
-
-            if (context.getState() != OrderBookState.SYNC_IN_PROGRESS) {
-                if (context.getState() == OrderBookState.LIVE) {
-                    context.setState(OrderBookState.OUT_OF_SYNC);
-                }
-                return;
-            }
-
-            try {
-                OrderBook orderBook = context.getOrderBook();
-                orderBook.addOrder(orderId, price, quantity, side);
-            } catch (RuntimeException e) {
-                context.setState(OrderBookState.OUT_OF_SYNC);
-                throw e;
-            }
-        }
-
-    @Override
-    public void endSnapshotSync(long instrumentId, long sequenceNumber) {
-        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
+        OrderBookContext context = contextsByInstrumentId.get(instrumentId);
         if (context == null) {
             return;
         }
@@ -79,11 +57,28 @@ public class DefaultOrderBookManager implements OrderBookManager {
             return;
         }
 
-        if (context.getLastSequenceNumber() != sequenceNumber) {
+        try {
+            OrderBook orderBook = context.getOrderBook();
+            orderBook.addOrder(orderId, price, quantity, side);
+        } catch (RuntimeException e) {
             context.setState(OrderBookState.OUT_OF_SYNC);
+            throw e;
+        }
+    }
+
+    @Override
+    public void endSnapshotSync(long instrumentId) {
+        OrderBookContext context = contextsByInstrumentId.get(instrumentId);
+        if (context == null) {
             return;
         }
 
+        if (context.getState() != OrderBookState.SYNC_IN_PROGRESS) {
+            if (context.getState() == OrderBookState.LIVE) {
+                context.setState(OrderBookState.OUT_OF_SYNC);
+            }
+            return;
+        }
 
         if (context.getOrderBook().getTotalOrderCount() != context.getExpectedOrderCount()) {
             context.setState(OrderBookState.OUT_OF_SYNC);
@@ -95,6 +90,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
 
     // Incremental updates
 
+    @Override
     public void addOrder(
         long instrumentId, 
         long sequenceNumber, 
@@ -103,8 +99,8 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long quantity, 
         Side side
     ) {
-        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
-        if (Objects.isNull(context)) {
+        OrderBookContext context = contextsByInstrumentId.get(instrumentId);
+        if (context == null) {
             return;
         }
 
@@ -122,14 +118,15 @@ public class DefaultOrderBookManager implements OrderBookManager {
         }
     }
 
+    @Override
     public void modifyOrder(
         long instrumentId, 
         long sequenceNumber, 
         long orderId, 
         long newQuantity
     ) {
-        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
-        if (Objects.isNull(context)) {
+        OrderBookContext context = contextsByInstrumentId.get(instrumentId);
+        if (context == null) {
             return;
         }
 
@@ -148,13 +145,14 @@ public class DefaultOrderBookManager implements OrderBookManager {
 
     }
 
+    @Override
     public void deleteOrder(
         long instrumentId,
         long sequenceNumber,
         long orderId
     ) {
-        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
-        if (Objects.isNull(context)) {
+        OrderBookContext context = contextsByInstrumentId.get(instrumentId);
+        if (context == null) {
             return;
         }
 
@@ -172,24 +170,27 @@ public class DefaultOrderBookManager implements OrderBookManager {
         }
     }
 
-    private OrderBookContext getOrderBookContextOrThrow(long instrumentId) throws IllegalArgumentException{
-        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
-            if (Objects.isNull(context)) {
-                throw new IllegalArgumentException("Invalid order instrument id " + instrumentId);
-            }
-
-        return context;
-    }
-
-    private boolean canApplyIncrementalUpdate(OrderBookContext orderBookContext, long sequenceNumber) {
-        if (orderBookContext.getState() != OrderBookState.LIVE) {
+    private boolean canApplyIncrementalUpdate(
+        OrderBookContext context,
+        long sequenceNumber
+    ) {
+        if (context.getState() == OrderBookState.SYNC_IN_PROGRESS) {
+            context.setState(OrderBookState.OUT_OF_SYNC);
             return false;
         }
 
-        long lastSequenceNumber = orderBookContext.getLastSequenceNumber();
+        if (context.getState() != OrderBookState.LIVE) {
+            return false;
+        }
 
-        if (lastSequenceNumber + 1 != sequenceNumber) {
-            orderBookContext.setState(OrderBookState.OUT_OF_SYNC);
+        long lastSequenceNumber = context.getLastSequenceNumber();
+
+        if (sequenceNumber <= lastSequenceNumber) {
+            return false;
+        }
+
+        if (sequenceNumber != lastSequenceNumber + 1) {
+            context.setState(OrderBookState.OUT_OF_SYNC);
             return false;
         }
 
