@@ -6,6 +6,24 @@ public final class TreeOrderBook implements OrderBook {
 
     private final Map<Long, Order> ordersById = new HashMap<>();
 
+    private PriceLevel bestBidPriceLevel;
+
+    private PriceLevel bestAskPriceLevel;
+
+    @Override
+    long getBestBid() {
+        return bestBidPriceLevel != null ? bestBidPriceLevel.getPrice() : 0L;
+    }
+
+    @Override
+    long getBestAsk() {
+        return bestAskPriceLevel != null ? bestAskPriceLevel.getPrice() : 0L;
+    }
+
+    void forEachPriceLevel(Side side, Consumer<PriceLevel> consumer) {
+        
+    }
+
     @Override
     public void addOrder(long orderId, long price, long quantity, Side side) {
         if (ordersById.containsKey(orderId)) {
