@@ -1,6 +1,7 @@
 import org.junit.jupiter.api.Test;
 
 import model.Order;
+import model.PriceLevel;
 import model.Side;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -66,15 +67,19 @@ public class TreeOrderBookTest extends OrderBookContractTest {
     @Test
     void shouldSuccessfullyModifyExistingOrder() {
         long orderId = 1L;
+        long price = 100L;
         long quantity = 100L;
         long newQuantity = 50L;
 
-        orderBook.addOrder(orderId, 200L, quantity, Side.BID);
-        Order addedOrder = orderBook.getOrder(orderId);
+        orderBook.addOrder(orderId, price, quantity, Side.BID);
+        Order order = orderBook.getOrder(orderId);
 
         orderBook.modifyOrder(orderId, newQuantity);
+        PriceLevel modifiedPriceLevel = orderBook.getPriceLevel(price, Side.BID);
+
         assertAll(
-            () -> assertEquals(newQuantity, addedOrder.getQuantity())
+            () -> assertEquals(newQuantity, order.getQuantity()),
+            () -> assertEquals(newQuantity, modifiedPriceLevel.getQuantity())
         );
     }
 
@@ -92,11 +97,22 @@ public class TreeOrderBookTest extends OrderBookContractTest {
         assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(orderId));
     }
 
-    
-    // Future test cases can cover:
-    // - adding bid and ask orders;
-    // - modifying an existing order;
-    // - deleting an order;
-    // - aggregating quantities on the same price level;
-    // - rejecting duplicate or invalid orders.
+    @Test
+    void shouldThrowExceptionThenOrderAlreadyExists() {
+        long orderId = 1L;
+        long price = 1000L;
+        long quantity = 20L;
+        
+        orderBook.addOrder(orderId, price, quantity, Side.ASK);
+        assertThrows(IllegalArgumentException.class, () -> orderBook.addOrder(orderId, price, quantity, Side.ASK));
+    }
+
+        @Test
+    void shouldThrowExceptionThenOrderQuantityIsNegative() {
+        long orderId = 1L;
+        long price = 1000L;
+        long quantity = -20L;
+        
+        assertThrows(IllegalArgumentException.class, () -> orderBook.addOrder(orderId, price, quantity, Side.BID));
+    }
 }

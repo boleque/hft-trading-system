@@ -59,6 +59,10 @@ public final class TreeOrderBook implements OrderBook {
 
     @Override
     public void addOrder(long orderId, long price, long quantity, Side side) {
+        if (Objects.isNull(side)) {
+            throw new IllegalArgumentException("Side must be null");
+        }
+        
         if (ordersById.containsKey(orderId)) {
             throw new IllegalArgumentException("Order with ID " + orderId + " already exists.");
         }
