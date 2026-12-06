@@ -1,12 +1,14 @@
+package com.hft.tradingengine.orderbook;
+
 import java.util.NoSuchElementException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import model.Order;
-import model.PriceLevel;
-import model.Side;
+import com.hft.tradingengine.orderbook.model.Order;
+import com.hft.tradingengine.orderbook.model.PriceLevel;
+import com.hft.tradingengine.orderbook.model.Side;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;

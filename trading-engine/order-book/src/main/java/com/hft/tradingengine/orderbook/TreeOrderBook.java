@@ -1,3 +1,5 @@
+package com.hft.tradingengine.orderbook;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,9 +9,9 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
-import model.Order;
-import model.PriceLevel;
-import model.Side;
+import com.hft.tradingengine.orderbook.model.Order;
+import com.hft.tradingengine.orderbook.model.PriceLevel;
+import com.hft.tradingengine.orderbook.model.Side;
 
 public final class TreeOrderBook implements OrderBook {
 

@@ -1,7 +1,9 @@
+package com.hft.tradingengine.orderbook;
+
 import java.util.function.Consumer;
 
-import model.PriceLevel;
-import model.Side;
+import com.hft.tradingengine.orderbook.model.PriceLevel;
+import com.hft.tradingengine.orderbook.model.Side;
 
 public interface OrderBookView {
     long getBestBid();

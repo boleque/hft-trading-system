@@ -1,6 +1,6 @@
 package com.hft.tradingengine.orderbookmanager;
 
-import model.Side;
+import com.hft.tradingengine.orderbook.model.Side;
 
 public interface OrderBookManager {
     // Snapshot synchronization
