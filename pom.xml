@@ -16,6 +16,7 @@
         <module>common</module>
         <module>protocol</module>
         <module>trading-engine/order-book</module>
+        <module>trading-engine/order-book-manager</module>
         <module>trading-engine</module>
         <module>gateway-in</module>
         <module>gateway-out</module>
