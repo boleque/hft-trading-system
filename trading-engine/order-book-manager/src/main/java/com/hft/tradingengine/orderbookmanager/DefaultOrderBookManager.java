@@ -21,9 +21,9 @@ public class DefaultOrderBookManager implements OrderBookManager {
     public void startSnapshotSync(
         long instrumentId, 
         long sequenceNumber, 
-        long expectedOrdersCount
+        long expectedOrderCount
     ) {
-        if (expectedOrdersCount < 0) {
+        if (expectedOrderCount < 0) {
             throw new IllegalArgumentException("Invalid order count");
         }
 
@@ -31,7 +31,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             .orderBook(orderBookFactory.create())
             .state(OrderBookState.SYNC_IN_PROGRESS)
             .lastSequenceNumber(sequenceNumber)
-            .expectedOrdersCounts(expectedOrdersCount)
+            .expectedOrderCount(expectedOrderCount)
             .build();
 
         contextByIntstrumentId.put(instrumentId, context);
@@ -78,7 +78,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             return;
         }
 
-        if (!validateIncrementalUpdate(context, sequenceNumber)) {
+        if (!canApplyIncrementalUpdate(context, sequenceNumber)) {
             return;
         }
 
@@ -103,7 +103,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             return;
         }
 
-        if (!validateIncrementalUpdate(context, sequenceNumber)) {
+        if (!canApplyIncrementalUpdate(context, sequenceNumber)) {
             return;
         }
 
@@ -128,7 +128,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             return;
         }
 
-        if (!validateIncrementalUpdate(context, sequenceNumber)) {
+        if (!canApplyIncrementalUpdate(context, sequenceNumber)) {
             return;
         }
 
@@ -151,7 +151,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         return context;
     }
 
-    private boolean validateIncrementalUpdate(OrderBookContext orderBookContext, long sequenceNumber) {
+    private boolean canApplyIncrementalUpdate(OrderBookContext orderBookContext, long sequenceNumber) {
         if (orderBookContext.getState() != OrderBookState.LIVE) {
             return false;
         }
