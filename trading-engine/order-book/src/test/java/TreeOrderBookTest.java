@@ -55,9 +55,9 @@ public class TreeOrderBookTest extends OrderBookContractTest {
         long newQuantity = 50L;
 
         orderBook.addOrder(ORDER_ID, price, quantity, Side.BID);
-        Order order = orderBook.getOrder(ORDER_ID);
 
         orderBook.modifyOrder(ORDER_ID, newQuantity);
+        Order order = orderBook.getOrder(ORDER_ID);
         PriceLevel modifiedPriceLevel = orderBook.getPriceLevel(price, Side.BID);
 
         assertAll(
@@ -88,5 +88,105 @@ public class TreeOrderBookTest extends OrderBookContractTest {
     void shouldThrowExceptionWhenOrderQuantityIsNegative() {
         assertThrows(IllegalArgumentException.class,
                 () -> orderBook.addOrder(ORDER_ID, PRICE, -QUANTITY, Side.BID));
+    }
+
+    @Test
+    void shouldRejectNullSideWithoutAddingOrder() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> orderBook.addOrder(ORDER_ID, PRICE, QUANTITY, null)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> orderBook.getPriceLevel(PRICE, null))
+        );
+
+        assertAll(
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(ORDER_ID)),
+                () -> assertEquals(0L, orderBook.getBestBid()),
+                () -> assertEquals(0L, orderBook.getBestAsk())
+        );
+    }
+
+    @Test
+    void shouldThrowConsistentExceptionWhenOrderDoesNotExist() {
+        assertAll(
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(ORDER_ID)),
+                () -> assertThrows(NoSuchElementException.class,
+                        () -> orderBook.modifyOrder(ORDER_ID, QUANTITY)),
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.deleteOrder(ORDER_ID))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Side.class)
+    void shouldReturnSnapshotsWithoutExposingInternalState(Side side) {
+        orderBook.addOrder(ORDER_ID, PRICE, QUANTITY, side);
+        Order orderSnapshot = orderBook.getOrder(ORDER_ID);
+        PriceLevel priceLevelSnapshot = orderBook.getPriceLevel(PRICE, side);
+
+        orderSnapshot.setQuantity(999L);
+        priceLevelSnapshot.setQuantity(888L);
+
+        assertAll(
+                () -> assertEquals(QUANTITY, orderBook.getOrder(ORDER_ID).getQuantity()),
+                () -> assertEquals(QUANTITY, orderBook.getPriceLevel(PRICE, side).getQuantity())
+        );
+
+        orderBook.modifyOrder(ORDER_ID, 10L);
+
+        assertAll(
+                () -> assertEquals(999L, orderSnapshot.getQuantity()),
+                () -> assertEquals(888L, priceLevelSnapshot.getQuantity()),
+                () -> assertEquals(10L, orderBook.getOrder(ORDER_ID).getQuantity()),
+                () -> assertEquals(10L, orderBook.getPriceLevel(PRICE, side).getQuantity())
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Side.class)
+    void shouldModifyOnlyTargetOrderQuantityOnSharedPriceLevel(Side side) {
+        long secondOrderId = 2L;
+        long secondQuantity = 30L;
+        long newQuantity = 10L;
+        orderBook.addOrder(ORDER_ID, PRICE, QUANTITY, side);
+        orderBook.addOrder(secondOrderId, PRICE, secondQuantity, side);
+
+        assertEquals(QUANTITY + secondQuantity, orderBook.getPriceLevel(PRICE, side).getQuantity());
+
+        orderBook.modifyOrder(ORDER_ID, newQuantity);
+
+        assertAll(
+                () -> assertEquals(newQuantity, orderBook.getOrder(ORDER_ID).getQuantity()),
+                () -> assertEquals(secondQuantity, orderBook.getOrder(secondOrderId).getQuantity()),
+                () -> assertEquals(newQuantity + secondQuantity,
+                        orderBook.getPriceLevel(PRICE, side).getQuantity())
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Side.class)
+    void shouldKeepPriceLevelUntilLastOrderIsDeleted(Side side) {
+        long secondOrderId = 2L;
+        long secondQuantity = 30L;
+        orderBook.addOrder(ORDER_ID, PRICE, QUANTITY, side);
+        orderBook.addOrder(secondOrderId, PRICE, secondQuantity, side);
+
+        orderBook.deleteOrder(ORDER_ID);
+
+        assertAll(
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(ORDER_ID)),
+                () -> assertEquals(secondQuantity, orderBook.getOrder(secondOrderId).getQuantity()),
+                () -> assertEquals(secondQuantity, orderBook.getPriceLevel(PRICE, side).getQuantity()),
+                () -> assertEquals(side == Side.BID ? PRICE : 0L, orderBook.getBestBid()),
+                () -> assertEquals(side == Side.ASK ? PRICE : 0L, orderBook.getBestAsk())
+        );
+
+        orderBook.deleteOrder(secondOrderId);
+
+        assertAll(
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(secondOrderId)),
+                () -> assertThrows(NoSuchElementException.class, () -> orderBook.getPriceLevel(PRICE, side)),
+                () -> assertEquals(0L, orderBook.getBestBid()),
+                () -> assertEquals(0L, orderBook.getBestAsk())
+        );
     }
 }

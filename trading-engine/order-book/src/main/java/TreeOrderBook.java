@@ -1,10 +1,10 @@
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.Comparator;
 import java.util.function.Consumer;
 
 import model.Order;
@@ -19,10 +19,6 @@ public final class TreeOrderBook implements OrderBook {
 
     private final Map<Long, Order> ordersById = new HashMap<>();
 
-    public Order getOrderById(long orderId) {
-        return null;
-    }
-
     @Override
     public long getBestBid() {
         return bidsPriceLevelsMap.isEmpty() ? 0L : bidsPriceLevelsMap.firstKey();
@@ -35,21 +31,18 @@ public final class TreeOrderBook implements OrderBook {
 
     @Override
     public Order getOrder(long orderId) throws NoSuchElementException {
-        Order order = ordersById.get(orderId);
-        if (Objects.isNull(order)) {
-            throw new NoSuchElementException("Order with ID " + orderId + " does not exist.");
-        }
-        return order;
+        Order order = requireOrder(orderId);
+        return new Order(order.getOrderId(), order.getPrice(), order.getSide(), order.getQuantity());
     }
 
+    @Override
     public PriceLevel getPriceLevel(long price, Side side) throws NoSuchElementException {
-        NavigableMap<Long, PriceLevel> priceLevelsMap = getPriceLevels(side);
-        PriceLevel priceLevel = priceLevelsMap.get(price);
-        if (Objects.isNull(priceLevel)) {
+        PriceLevel priceLevel = getPriceLevels(side).get(price);
+        if (priceLevel == null) {
             throw new NoSuchElementException("Price level for price " + price + " does not exist.");
         }
 
-        return priceLevel;
+        return new PriceLevel(priceLevel.getPrice(), priceLevel.getQuantity());
     }
 
     @Override
@@ -59,10 +52,8 @@ public final class TreeOrderBook implements OrderBook {
 
     @Override
     public void addOrder(long orderId, long price, long quantity, Side side) {
-        if (Objects.isNull(side)) {
-            throw new IllegalArgumentException("Side must be null");
-        }
-        
+        NavigableMap<Long, PriceLevel> priceLevels = getPriceLevels(side);
+
         if (ordersById.containsKey(orderId)) {
             throw new IllegalArgumentException("Order with ID " + orderId + " already exists.");
         }
@@ -70,8 +61,7 @@ public final class TreeOrderBook implements OrderBook {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than zero.");
         }
-        
-        NavigableMap<Long, PriceLevel> priceLevels = getPriceLevels(side);
+
         PriceLevel priceLevel = priceLevels.get(price);
         if (priceLevel == null) {
             priceLevels.put(price, new PriceLevel(price, quantity));
@@ -88,16 +78,8 @@ public final class TreeOrderBook implements OrderBook {
             throw new IllegalArgumentException("New quantity must be greater than zero.");
         }
 
-        Order order = ordersById.get(orderId);
-        if (order == null) {
-            throw new IllegalArgumentException("Order with ID " + orderId + " does not exist.");
-        }
-        
-        NavigableMap<Long, PriceLevel> priceLevels = getPriceLevels(order.getSide());
-        PriceLevel priceLevel = priceLevels.get(order.getPrice());
-        if (priceLevel == null) {
-            throw new IllegalStateException("Price level not found for existing order.");
-        }
+        Order order = requireOrder(orderId);
+        PriceLevel priceLevel = requirePriceLevelForOrder(order);
 
         long oldQuantity = order.getQuantity();
         priceLevel.setQuantity(priceLevel.getQuantity() - oldQuantity + newQuantity);
@@ -106,26 +88,40 @@ public final class TreeOrderBook implements OrderBook {
 
     @Override
     public void deleteOrder(long orderId) {
-        Order order = ordersById.remove(orderId);
-        if (order == null) {
-            throw new IllegalArgumentException("Order with ID " + orderId + " does not exist.");
-        }
+        Order order = requireOrder(orderId);
+        PriceLevel priceLevel = requirePriceLevelForOrder(order);
 
         NavigableMap<Long, PriceLevel> priceLevels = getPriceLevels(order.getSide());
-        PriceLevel priceLevel = priceLevels.get(order.getPrice());
-        if (priceLevel == null) {
-            throw new IllegalStateException("Price level not found for existing order.");
-        }
-
         long newQuantity = priceLevel.getQuantity() - order.getQuantity();
         if (newQuantity <= 0) {
             priceLevels.remove(order.getPrice());
         } else {
             priceLevel.setQuantity(newQuantity);
         }
+        ordersById.remove(orderId);
+    }
+
+    private Order requireOrder(long orderId) {
+        Order order = ordersById.get(orderId);
+        if (order == null) {
+            throw new NoSuchElementException("Order with ID " + orderId + " does not exist.");
+        }
+        return order;
+    }
+
+    private PriceLevel requirePriceLevelForOrder(Order order) {
+        PriceLevel priceLevel = getPriceLevels(order.getSide()).get(order.getPrice());
+        if (priceLevel == null) {
+            throw new IllegalStateException("Price level not found for existing order.");
+        }
+        return priceLevel;
     }
 
     private NavigableMap<Long, PriceLevel> getPriceLevels(Side side) {
+        if (side == null) {
+            throw new IllegalArgumentException("Order side must not be null.");
+        }
+
         switch (side) {
             case BID:
                 return bidsPriceLevelsMap;
