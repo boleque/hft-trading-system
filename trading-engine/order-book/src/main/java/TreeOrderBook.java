@@ -1,4 +1,4 @@
-public class TreeOrderBook implements OrderBook{
+public final class TreeOrderBook implements OrderBook {
 
     private final NavigableMap<Long, PriceLevel> bidsPriceLevelsMap = new TreeMap<>(Comparator.reverseOrder());
 
@@ -30,6 +30,51 @@ public class TreeOrderBook implements OrderBook{
 
         ordersById.put(orderId, new Order(orderId, price, side, quantity));
     }
+
+    @Override
+    public void modifyOrder(long orderId, long newQuantity) {
+        if (newQuantity <= 0) {
+            throw new IllegalArgumentException("New quantity must be greater than zero.");
+        }
+
+        Order order = ordersById.get(orderId);
+        if (order == null) {
+            throw new IllegalArgumentException("Order with ID " + orderId + " does not exist.");
+        }
+        
+        NavigatableMap<Long, PriceLevel> priceLevels = getPriceLevels(order.getSide());
+        priceLevels.get(order.getPrice()).ifPresentOrElse(
+            priceLevel -> {
+                long oldQuantity = order.getQuantity();
+                priceLevel.setQuantity(priceLevel.getQuantity() - oldQuantity + newQuantity);
+                order.setQuantity(newQuantity);
+            },
+            () -> {
+                throw new IllegalStateException("Price level not found for existing order.");
+            }
+        );
+
+        order.setQuantity(newQuantity);
+    }
+
+    @Override
+    void deleteOrder(long orderId) {
+        Order order = ordersById.remove(orderId);
+        if (order == null) {
+            throw new IllegalArgumentException("Order with ID " + orderId + " does not exist.");
+        }
+
+        NavigatableMap<Long, PriceLevel> priceLevels = getPriceLevels(order.getSide());
+        priceLevels.get(order.getPrice()).ifPresent(priceLevel -> {
+            long newQuantity = priceLevel.getQuantity() - order.getQuantity();
+            if (newQuantity <= 0) {
+                priceLevels.remove(order.getPrice());
+            } else {
+                priceLevel.setQuantity(newQuantity);
+            }
+        });
+    }
+
 
     private NavigableMap<Long, PriceLevel> getPriceLevels(Side side) {
         switch (side) {
