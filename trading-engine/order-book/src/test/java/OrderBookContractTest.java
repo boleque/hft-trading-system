@@ -1,0 +1,10 @@
+public abstract class OrderBookContractTest {
+    protected OrderBook orderBook;
+
+    @BeforeEach
+    void setUp() {
+        orderBook = createOrderBook();
+    }
+
+    protected abstract OrderBook createOrderBook();
+}
