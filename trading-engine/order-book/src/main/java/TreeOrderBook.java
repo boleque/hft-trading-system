@@ -1,6 +1,7 @@
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.Comparator;
@@ -14,9 +15,13 @@ public final class TreeOrderBook implements OrderBook {
 
     private final NavigableMap<Long, PriceLevel> bidsPriceLevelsMap = new TreeMap<>(Comparator.reverseOrder());
 
-    private final NavigableMap<Long, PriceLevel> asks = new TreeMap<>();
+    private final NavigableMap<Long, PriceLevel> asksPriceLevelsMap = new TreeMap<>();
 
     private final Map<Long, Order> ordersById = new HashMap<>();
+
+    public Order getOrderById(long orderId) {
+        return null;
+    }
 
     @Override
     public long getBestBid() {
@@ -25,13 +30,31 @@ public final class TreeOrderBook implements OrderBook {
 
     @Override
     public long getBestAsk() {
-        return asks.isEmpty() ? 0L : asks.firstKey();
+        return asksPriceLevelsMap.isEmpty() ? 0L : asksPriceLevelsMap.firstKey();
+    }
+
+    @Override
+    public Order getOrder(long orderId) throws NoSuchElementException {
+        Order order = ordersById.get(orderId);
+        if (Objects.isNull(order)) {
+            throw new NoSuchElementException("Order with ID " + orderId + " does not exist.");
+        }
+        return order;
+    }
+
+    public PriceLevel getPriceLevel(long price, Side side) throws NoSuchElementException {
+        NavigableMap<Long, PriceLevel> priceLevelsMap = getPriceLevels(side);
+        PriceLevel priceLevel = priceLevelsMap.get(price);
+        if (Objects.isNull(priceLevel)) {
+            throw new NoSuchElementException("Price level for price " + price + " does not exist.");
+        }
+
+        return priceLevel;
     }
 
     @Override
     public void forEachPriceLevel(Side side, Consumer<PriceLevel> consumer) {
         Objects.requireNonNull(consumer, "consumer must not be null");
-        getPriceLevels(side).values().forEach(consumer);
     }
 
     @Override
@@ -103,10 +126,9 @@ public final class TreeOrderBook implements OrderBook {
             case BID:
                 return bidsPriceLevelsMap;
             case ASK:
-                return asks;
+                return asksPriceLevelsMap;
             default:
                 throw new IllegalArgumentException("Invalid side: " + side);
         }
     }
-
 }
