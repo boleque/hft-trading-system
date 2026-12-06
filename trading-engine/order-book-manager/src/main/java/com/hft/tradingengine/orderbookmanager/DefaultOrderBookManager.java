@@ -49,6 +49,13 @@ public class DefaultOrderBookManager implements OrderBookManager {
                 return;
             }
 
+            if (context.getState() != OrderBookState.SYNC_IN_PROGRESS) {
+                if (context.getState() == OrderBookState.LIVE) {
+                    context.setState(OrderBookState.OUT_OF_SYNC);
+                }
+                return;
+            }
+
             try {
                 OrderBook orderBook = context.getOrderBook();
                 orderBook.addOrder(orderId, price, quantity, side);
