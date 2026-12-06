@@ -5,6 +5,10 @@ import model.Side;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.NoSuchElementException;
 
 public class TreeOrderBookTest extends OrderBookContractTest {
 
@@ -62,10 +66,33 @@ public class TreeOrderBookTest extends OrderBookContractTest {
     @Test
     void shouldSuccessfullyModifyExistingOrder() {
         long orderId = 1L;
-        orderBook.addOrder(orderId, 200L, 100L, Side.BID);
+        long quantity = 100L;
+        long newQuantity = 50L;
 
+        orderBook.addOrder(orderId, 200L, quantity, Side.BID);
+        Order addedOrder = orderBook.getOrder(orderId);
 
+        orderBook.modifyOrder(orderId, newQuantity);
+        assertAll(
+            () -> assertEquals(newQuantity, addedOrder.getQuantity())
+        );
     }
+
+    @Test 
+    void shouldSuccessfullyDeleteOrder() {
+        long orderId = 1L;
+        long price = 1000L;
+        long quantity = 20L;
+        
+        orderBook.addOrder(orderId, price, quantity, Side.ASK);
+        assertNotNull(orderBook.getOrder(orderId));
+
+        orderBook.deleteOrder(orderId);
+        
+        assertThrows(NoSuchElementException.class, () -> orderBook.getOrder(orderId));
+    }
+
+    
     // Future test cases can cover:
     // - adding bid and ask orders;
     // - modifying an existing order;
