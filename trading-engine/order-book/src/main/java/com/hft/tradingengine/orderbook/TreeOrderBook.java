@@ -48,6 +48,11 @@ public final class TreeOrderBook implements OrderBook {
     }
 
     @Override
+    public long getTotalOrderCount() {
+        return ordersById.size();
+    }
+
+    @Override
     public void forEachPriceLevel(Side side, Consumer<PriceLevel> consumer) {
         Objects.requireNonNull(consumer, "consumer must not be null");
     }
