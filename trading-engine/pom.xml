@@ -13,10 +13,6 @@
     <artifactId>trading-engine</artifactId>
     <name>Trading Engine</name>
 
-    <modules>
-        <module>order-book</module>
-    </modules>
-
     <properties>
         <spring-boot.version>3.4.3</spring-boot.version>
     </properties>

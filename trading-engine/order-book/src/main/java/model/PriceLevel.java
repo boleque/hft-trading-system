@@ -1,9 +1,14 @@
+package model;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
-@AllArgasConstructor
+@AllArgsConstructor
 public class PriceLevel {
-    long price;
-    long quantity;
+    private final long price;
+
+    @Setter
+    private long quantity;
 }

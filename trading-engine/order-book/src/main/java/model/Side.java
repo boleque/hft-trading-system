@@ -1,4 +1,6 @@
-enum class Side {
+package model;
+
+public enum Side {
     BID,
     ASK
 }

@@ -1,5 +1,8 @@
+package model;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @AllArgsConstructor
@@ -9,5 +12,5 @@ public class Order {
     private final Side side;
 
     @Setter
-    private final long quantity;
+    private long quantity;
 }
