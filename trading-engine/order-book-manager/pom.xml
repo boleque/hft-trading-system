@@ -16,6 +16,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.hft</groupId>
+            <artifactId>order-book</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

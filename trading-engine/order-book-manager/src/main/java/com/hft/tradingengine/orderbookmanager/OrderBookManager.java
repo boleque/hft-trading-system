@@ -1,3 +1,7 @@
+package com.hft.tradingengine.orderbookmanager;
+
+import model.Side;
+
 public interface OrderBookManager {
     // Snapshot synchronization
     void startSnapshotSync(long instrumentId, long sequenceNumber, long expectedOrderCount);
