@@ -65,8 +65,30 @@ public class DefaultOrderBookManager implements OrderBookManager {
             }
         }
 
+    @Override
     public void endSnapshotSync(long instrumentId, long sequenceNumber) {
-        OrderBookContext context = getOrderBookContextOrThrow(instrumentId);
+        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
+        if (context == null) {
+            return;
+        }
+
+        if (context.getState() != OrderBookState.SYNC_IN_PROGRESS) {
+            if (context.getState() == OrderBookState.LIVE) {
+                context.setState(OrderBookState.OUT_OF_SYNC);
+            }
+            return;
+        }
+
+        if (context.getLastSequenceNumber() != sequenceNumber) {
+            context.setState(OrderBookState.OUT_OF_SYNC);
+            return;
+        }
+
+        if (orderBook.getOrderCount() != context.getExpectedOrderCount()) {
+            context.setState(OrderBookState.OUT_OF_SYNC);
+            return;
+        }
+
         context.setState(OrderBookState.LIVE);
     }
 
