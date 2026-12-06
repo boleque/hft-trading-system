@@ -16,7 +16,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
 
     private final OrderBookFactory orderBookFactory;
 
-    private final Map<Long, OrderBookContext> orderBookContextByIntstrumentId;
+    private final Map<Long, OrderBookContext> contextByIntstrumentId;
 
     public void startSnapshotSync(
         long instrumentId, 
@@ -34,7 +34,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             .expectedOrdersCounts(expectedOrdersCount)
             .build();
 
-        orderBookContextByIntstrumentId.put(instrumentId, context);
+        contextByIntstrumentId.put(instrumentId, context);
     }
 
     public void addSnapshotOrder(
@@ -44,7 +44,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long quantity, 
         Side side
     ) {
-            OrderBookContext context = orderBookContextByIntstrumentId.get(instrumentId);
+            OrderBookContext context = contextByIntstrumentId.get(instrumentId);
             if (Objects.isNull(context)) {
                 return;
             }
@@ -73,7 +73,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long quantity, 
         Side side
     ) {
-        OrderBookContext context = orderBookContextByIntstrumentId.get(instrumentId);
+        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
         if (Objects.isNull(context)) {
             return;
         }
@@ -98,7 +98,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long orderId, 
         long newQuantity
     ) {
-        OrderBookContext context = orderBookContextByIntstrumentId.get(instrumentId);
+        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
         if (Objects.isNull(context)) {
             return;
         }
@@ -123,7 +123,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
         long sequenceNumber,
         long orderId
     ) {
-        OrderBookContext context = orderBookContextByIntstrumentId.get(instrumentId);
+        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
         if (Objects.isNull(context)) {
             return;
         }
@@ -143,7 +143,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
     }
 
     private OrderBookContext getOrderBookContextOrThrow(long instrumentId) throws IllegalArgumentException{
-        OrderBookContext context = orderBookContextByIntstrumentId.get(instrumentId);
+        OrderBookContext context = contextByIntstrumentId.get(instrumentId);
             if (Objects.isNull(context)) {
                 throw new IllegalArgumentException("Invalid order instrument id " + instrumentId);
             }
