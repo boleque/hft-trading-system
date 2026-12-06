@@ -84,7 +84,8 @@ public class DefaultOrderBookManager implements OrderBookManager {
             return;
         }
 
-        if (orderBook.getOrderCount() != context.getExpectedOrderCount()) {
+
+        if (context.getOrderBook().getTotalOrderCount() != context.getExpectedOrderCount()) {
             context.setState(OrderBookState.OUT_OF_SYNC);
             return;
         }
