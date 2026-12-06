@@ -27,10 +27,6 @@ public class DefaultOrderBookManager implements OrderBookManager {
             throw new IllegalArgumentException("Invalid order count");
         }
 
-        if (orderBookContextByIntstrumentId.containsKey(instrumentId)) {
-            return;
-        }
-
         OrderBookContext context = OrderBookContext.builder()
             .orderBook(orderBookFactory.create())
             .state(OrderBookState.SYNC_IN_PROGRESS)
