@@ -52,7 +52,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             try {
                 OrderBook orderBook = context.getOrderBook();
                 orderBook.addOrder(orderId, price, quantity, side);
-            } catch (Exception e) {
+            } catch (RuntimeException e) {
                 context.setState(OrderBookState.OUT_OF_SYNC);
                 throw e;
             }
@@ -86,7 +86,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             OrderBook orderBook = context.getOrderBook();
             orderBook.addOrder(orderId, price, quantity, side);
             context.setLastSequenceNumber(sequenceNumber);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             context.setState(OrderBookState.OUT_OF_SYNC);
             throw e;
         }
@@ -111,7 +111,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             OrderBook orderBook = context.getOrderBook();
             orderBook.modifyOrder(orderId, newQuantity);
             context.setLastSequenceNumber(sequenceNumber);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             context.setState(OrderBookState.OUT_OF_SYNC);
             throw e;
         }
@@ -136,7 +136,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
             OrderBook orderBook = context.getOrderBook();
             orderBook.deleteOrder(orderId);
             context.setLastSequenceNumber(sequenceNumber);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             context.setState(OrderBookState.OUT_OF_SYNC);
             throw e;
         }
