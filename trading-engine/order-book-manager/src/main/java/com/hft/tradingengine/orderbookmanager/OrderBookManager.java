@@ -6,12 +6,11 @@ public interface OrderBookManager {
     // Snapshot synchronization
     void startSnapshotSync(long instrumentId, long sequenceNumber, long expectedOrderCount);
 
-    void addSnapshotOrder(long instrumentId, long sequenceNumber, long price, long quantity, Side side);
+    void addSnapshot(long instrumentId, long sequenceNumber, long price, long quantity, Side side);
 
     void endSnapshotSync(long instrumentId);
 
     // Incremental updates
-
     void addOrder(long instrumentId, long sequenceNumber, long orderId, long price, long quantity, Side side);
 
     void modifyOrder(long instrumentId, long sequenceNumber, long orderId, long newQuantity);

@@ -38,7 +38,7 @@ public class DefaultOrderBookManager implements OrderBookManager {
     }
 
     @Override
-    public void addSnapshotOrder(
+    public void addSnapshot(
         long instrumentId, 
         long orderId, 
         long price, 
