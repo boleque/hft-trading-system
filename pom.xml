@@ -16,6 +16,7 @@
         <module>common</module>
         <module>protocol</module>
         <module>market-data-protocol</module>
+        <module>transport</module>
         <module>trading-engine/order-book</module>
         <module>trading-engine/order-book-manager</module>
         <module>trading-engine</module>
